@@ -1,0 +1,12 @@
+# Lean 4 / Lake build cache
+.lake/
+build/
+*.olean
+*.ilean
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "An AI-Assisted Lean 4 Formal Proof of Gourevitch's 1/pi^3 Identity"
+message: "If you use this Lean 4 formalization of Gourevitch's 1/pi^3 identity, please cite this repository."
+type: software
+authors:
+  - family-names: Pusuluri
+    given-names: Krishna
+    email: pusuluri.krishna@gmail.com
+repository-code: "https://github.com/pusulurikrishna/AIAssistedLeanGourevitch"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - AI-assisted theorem proving
+  - Gourevitch identity
+  - Wilf-Zeilberger
+  - Carlson theorem

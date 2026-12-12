@@ -1,0 +1,15 @@
+name = "GourevitchLean"
+version = "0.1.0"
+defaultTargets = ["GourevitchProof"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+
+[[lean_lib]]
+name = "GourevitchProof"
+roots = ["GourevitchProof"]
+
+[[lean_lib]]
+name = "RamanujanPi"
+roots = ["RamanujanPi"]

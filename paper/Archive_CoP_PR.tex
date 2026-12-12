@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
+\sloppy
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{An AI-Assisted Lean~4 Formal Proof of Gourevitch's \texorpdfstring{$1/\pi^3$}{1/pi\^{}3} Identity}
+\author{Krishna Pusuluri \\ {pusuluri.krishna@gmail.com}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present an AI-assisted, completely unconditional (zero-hypothesis) Lean~4 formalization of Boris Gourevitch's 2002 series identity for $1/\pi^3$:
+\[
+\sum_{n=0}^{\infty}
+\binom{2n}{n}^{7}
+\frac{168n^{3}+76n^{2}+14n+1}{2^{20n}}
+=\frac{32}{\pi^{3}}.
+\]
+Discovered experimentally in 2002, popularized by Guillera in 2003, and first proved analytically two decades later by Au (2023/2025) and Guillera (2025), the identity is tracked as the open benchmark statement \texttt{gourevitch\_series\_identity} in Google DeepMind's \texttt{formal-conjectures} repository (\texttt{FormalConjectures/Paper/Gourevitch.lean}). To the best of our knowledge, this is the first complete, unconditional formal proof of the identity in Lean~4 (and in any interactive theorem prover). Developed rapidly using human-guided agentic orchestration (\textbf{Google Antigravity Orchestrator with Gemini~4 Neon High}), the formalization adapts Guillera's flawless Wilf--Zeilberger (WZ) pair and replaces complex Stirling asymptotics---absent from \texttt{Mathlib4}---with a Beta-integral prefactor bound, an elementary split-product strip estimate, a reusable periodic Carlson theorem, and Euler's Gamma reflection formula. All audited theorems compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms, depending strictly on Lean's standard logical foundations \texttt{[propext, Classical.choice, Quot.sound]}. In keeping with a black-box formal-verification workflow, the human author---who is not a specialist in these advanced complex-analytic and hypergeometric techniques---verified only the compact zero-hypothesis target theorem, axiom audit, and build gates, while the internal Lean proof scripts and the advanced mathematical exposition in this manuscript were drafted by AI and anchored directly to the Lean~4 kernel artifact.
+\end{abstract}
+
+\section{Identity and Formal Statement}
+In 2002, Boris Gourevitch discovered via PSLQ integer-relation searches a fast-converging Ramanujan-type series for $32/\pi^3$, popularized by Jes\'us Guillera~\cite{guillera2003}:
+\begin{equation}\label{eq:gour-poch}
+\sum_{n=0}^{\infty}
+\frac{\left(\tfrac12\right)_n^7}{(n!)^7}
+\frac{168n^{3}+76n^{2}+14n+1}{64^n}
+=\frac{32}{\pi^3},
+\end{equation}
+where $(a)_n=a(a+1)\cdots(a+n-1)$ is the rising Pochhammer symbol. Since $(1/2)_n/n!=\binom{2n}{n}/4^n$,~\eqref{eq:gour-poch} is equivalent to the central-binomial form
+\begin{equation}\label{eq:gour-cb}
+\sum_{n=0}^{\infty}\binom{2n}{n}^{7}
+\frac{168n^{3}+76n^{2}+14n+1}{2^{20n}}
+=\frac{32}{\pi^3}.
+\end{equation}
+After remaining an open conjecture for more than twenty years, the identity received its first analytical proof by Kam Cheong Au~\cite{au2023} using WZ seeds and Laurent expansions, followed by a simplified direct ``flawless'' WZ-and-Carlson proof by Guillera~\cite{guillera2026}.
+
+In \texttt{RamanujanPi/GourevitchUnconditional.lean}, our main theorem matches Google DeepMind's \texttt{formal-conjectures} statement~\cite{formalconjectures} verbatim:
+\begin{quote}\small\ttfamily
+theorem gourevitch\_series\_identity :\\
+\quad $\sum$'\ n : $\mathbb{N}$, ((1 + 14 * n + 76 * n \^{} 2 + 168 * n \^{} 3) / (2 \^{} (20 * n)) : $\mathbb{R}$) *\\
+\qquad Nat.centralBinom n \^{} 7 = 32 / (Real.pi \^{} 3) := by
+\end{quote}
+No hypothesis appears before the colon: correctness of the infinite identity rests exclusively on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\section{Proof Architecture}
+Following Guillera's pole-free WZ framework~\cite{guillera2026}, define on $\{k \in \mathbb{C} : \operatorname{Re}(k) > -1/6\}$:
+\[
+G(n,k)=
+\frac{(\tfrac12+3k)_n^2(\tfrac12-k)_n^2(\tfrac12+k)_n^3}
+{(n!)^2(1+2k)_n^2(1+k)_n^3}
+\,
+\operatorname{pref}(k)\,
+64^{-n}
+\,
+P(n,k),
+\]
+where $P(n,k)=(6n+6k+1)(28n^2+8n+1+12k^2+56nk+8k)$ and
+\[
+\operatorname{pref}(k)
+=
+\frac{\Gamma(\tfrac12+k)}{\Gamma(\tfrac12)}
+\left(\frac{\Gamma(\tfrac16+k)}{\Gamma(\tfrac16)}\right)^2
+\left(\frac{\Gamma(\tfrac56+k)}{\Gamma(\tfrac56)}\right)^2
+\frac{1}{\Gamma(1+k)^5}
+\left(\frac{729}{1024}\right)^k .
+\]
+At $k=0$, $G(n,0)$ reduces to the $n$th term of~\eqref{eq:gour-poch}.
+
+\subsection{Pole-Free WZ Pair and Taming Kernel Unfolding}
+Standard symbolic WZ cofactors $F(n,k)$ carry apparent denominators $(2k - 2n + 1)^2$ and $n^2$ that vanish at half-integers inside $\operatorname{Re}(k) > -1/6$. Defining $F(n,k)$ separately at $n=0$ and $n=m+1$ cancels both factors identically against $(1/2-k)_n^2$ and $(n!)^2$, yielding the exact telescoping identity
+\[
+F(n+1,k)-F(n,k)=G(n,k+1)-G(n,k) \qquad (\operatorname{Re}(k) > -1/6)
+\]
+with zero removable singularities (\texttt{gour\_wz\_eq}). Abstracting the degree-$5$ bivariate integer polynomial certificates (\texttt{gourAExpr}, \texttt{gourPExpr}) as opaque scalar parameters inside \texttt{gour\_wz\_succ\_rat} prevents Lean~4's normalizer (\texttt{whnf}) from unfolding large polynomial expressions during rational denominator clearing.
+
+\subsection{Analyticity and One-Periodicity}
+Uniform $(9/16)^n$ geometric domination on compact subsets of $\operatorname{Re}(k)>-1/6$ shows that $g(k)=\sum_{n=0}^{\infty}G(n,k)$ is holomorphic there (\texttt{differentiableOn\_gourSum}). Summing the telescoping WZ identity and proving $F(N,k)\to 0$ as $N\to\infty$ establishes $g(k+1)=g(k)$ (\texttt{gourSum\_add\_one}).
+
+\subsection{Stirling-Free Vertical-Strip Growth}
+Because \texttt{Mathlib4} lacks Stirling's complex asymptotic expansion, we replace Stirling entirely on $0\le\operatorname{Re}(k)\le 1$ via two elementary estimates:
+\begin{enumerate}
+  \item \textbf{Beta-integral prefactor bound:} Writing $\Gamma(k+s)/(\Gamma(s)\Gamma(k+1)) = B(k+s,1-s)/(\Gamma(s)\Gamma(1-s))$ for $0<s<1$ yields $\|\Gamma(k+s)/(\Gamma(s)\Gamma(k+1))\|\le 1$ on $\operatorname{Re}(k)\ge 0$ (\texttt{norm\_Gamma\_div\_Gamma\_le\_one}), giving $\|\operatorname{pref}(k)\|\le 1$ (\texttt{norm\_gourPref\_le\_one}).
+  \item \textbf{Split-product factorial bound:} Setting $y=\operatorname{Im}(k)$ and splitting $\prod_{j=0}^{n-1}(1+y^2/(j+1)^2)$ at $r=\min(n,\lfloor |y|\rfloor)$ bounds $\|(1/2-k)_n/n!\|^2 \le 5e^4 e^{4.5|y|}$ (\texttt{prod\_one\_add\_sq\_div\_sq\_le\_exp}).
+\end{enumerate}
+Combined with cubic polynomial growth and $64^{-n}$ decay, we obtain $\|g(k)\|\le C e^{5|y|}$ on $0\le\operatorname{Re}(k)\le 1$, where $5<2\pi$ (\texttt{norm\_gourSum\_le}).
+
+\subsection{Periodic Carlson Theorem and Evaluation at \texorpdfstring{$k=1/2$}{k=1/2}}
+\begin{theorem}[\texttt{periodic\_carlson\_strip}]
+Let $a>0$. If $g:\mathbb C\to\mathbb C$ is holomorphic on $\operatorname{Re}(k)>-a$, satisfies $g(k+1)=g(k)$ there, and obeys $\|g(k)\|\le C e^{c|\operatorname{Im}k|}$ on $0\le\operatorname{Re}(k)\le 1$ for some $c<2\pi$, then $g$ is constant on $\operatorname{Re}(k)>-a$.
+\end{theorem}
+The formal proof extends $g$ to an entire $1$-periodic function, descends under $w=e^{2\pi i k}$, removes the singularity at $w=0$ via Riemann's removable-singularity theorem, and applies Cauchy's sphere derivative bound to prove $H'\equiv 0$. Hence $g(0)=g(1/2)$. At $k=1/2$, $(1/2-k)_n=(0)_n=0$ annihilates all $n\ge 1$, leaving $g(1/2)=32\,\operatorname{pref}(1/2)$, which evaluates via Euler's Gamma reflection formula at $1/3$ and $1/6$ to $32/\pi^3$ (\texttt{gourSum\_half}), concluding both~\eqref{eq:gour-poch} and~\eqref{eq:gour-cb} (\texttt{gourevitch\_series\_identity}).
+
+\section{Methods: AI-Assisted Formalization and Verification}
+To report our workflow transparently, this formal proof and the technical exposition in this draft were developed through human-guided agentic formalization rather than manual specialist authoring:
+\begin{itemize}
+  \item \textbf{Black-Box Human Role \& Authorship Disclosure:} The human author is not familiar with several of the advanced mathematical techniques inside the proof---including flawless complex WZ pairs, Carlson's theorem via exponential descent and removable singularities, Beta-integral dominance bounds, and Gamma reflection identities. Accordingly, the human author treated the internal Lean proof bodies as a kernel-verified black box: setting the target identity, enforcing zero external hypotheses and standard axioms only, auditing the compact 3-line header of \texttt{gourevitch\_series\_identity} alongside \texttt{AxiomAudit.lean} and \texttt{verify\_lean.sh}, and relying on Lean~4's kernel rather than manual line-by-line refereeing. Likewise, the advanced mathematical descriptions and intermediate theorem summaries in Section~2 were drafted by AI directly from the verified Lean~4 code.
+  \item \textbf{Agentic Orchestration \& Model:} Human-in-the-loop formalization using \textbf{Google Antigravity Orchestrator with Gemini~4 Neon High}, which decomposed the analytic argument, designed the Stirling-free Beta-integral and split-product bounds tailored to \texttt{Mathlib4}, resolved Lean~4 \texttt{whnf} timeouts via parameter abstraction, drafted the accompanying mathematical exposition, and iterated against Lean compiler diagnostics. Independent minimal packaging and clean-build verification were cross-checked with GitHub Copilot.
+  \item \textbf{Trusted Kernel \& Toolchain:} Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc2}) and \texttt{Mathlib4}~\cite{lean4,mathlib}, pinned at git revision \texttt{6ac5f8c0c080241a2bb1a2241cbb1d5a067e4cd7} in \texttt{lake-manifest.json}.
+  \item \textbf{Auxiliary Symbolic Checking:} Python~3 with \texttt{sympy 1.14.0} (zero-residual verification of cleared degree-$5$ WZ polynomials prior to Lean \texttt{ring} certification) and \texttt{mpmath 1.3.0} (numerical sanity checks). These external scripts do not enter the Lean proof; every theorem depends solely on the Lean~4 kernel.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{File} & \textbf{Lines} & \textbf{Decls} & \textbf{Role} \\
+\midrule
+\texttt{RamanujanPi/PeriodicCarlson.lean} & 413 & 19 & Reusable periodic Carlson theorem (\texttt{periodic\_carlson\_strip}) \\
+\texttt{RamanujanPi/GourevitchUnconditional.lean} & 2,252 & 66 & WZ proof, Beta/split-product bounds, \texttt{gourevitch\_series\_identity} \\
+\texttt{RamanujanPi/AxiomAudit.lean} & 17 & 10 & \texttt{\#print axioms} checks (all \texttt{[propext, Classical.choice, Quot.sound]}) \\
+\texttt{GourevitchProof.lean}, \texttt{scripts/verify\_lean.sh} & 42 & --- & Minimal Lake target and one-command verification gate \\
+\bottomrule
+\end{tabular}
+\caption{Minimal artifact metrics verified cleanly from scratch (\texttt{lake build GourevitchProof}).}
+\label{tab:artifacts}
+\end{table}
+
+\section*{Artifact and Verification}
+The self-contained Lean~4 proof and verification script are available at
+\url{https://github.com/pusulurikrishna/AIAssistedLeanGourevitch}.
+Running \texttt{lake exe cache get \&\& ./scripts/verify\_lean.sh} checks zero
+\texttt{sorry}/\texttt{admit}/custom \texttt{axiom}/\texttt{native\_decide},
+compiles \texttt{GourevitchProof}, and confirms
+\texttt{gourevitch\_series\_identity} relies strictly on
+\texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{thebibliography}{9}
+\bibitem{guillera2003}
+J.~Guillera,
+``About a New Kind of Ramanujan-Type Series,''
+\emph{Experimental Mathematics} 12 (2003), 507--510.
+
+\bibitem{au2023}
+K.~C.~Au,
+``Wilf--Zeilberger Seeds and Non-Trivial Hypergeometric Identities,''
+\emph{Journal of Symbolic Computation} 130 (2025), 102421 (\texttt{arXiv:2312.14051}).
+
+\bibitem{guillera2026}
+J.~Guillera,
+``The WZ Method and Flawless WZ Pairs,''
+\texttt{arXiv:2503.00570}, 2025.
+
+\bibitem{formalconjectures}
+Google DeepMind,
+``Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics,''
+\texttt{FormalConjectures/Paper/Gourevitch.lean},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich,
+``The Lean~4 Theorem Prover and Programming Language,''
+in \emph{CADE-28}, LNCS 12699, Springer, pp.~625--635, 2021.
+
+\bibitem{mathlib}
+The mathlib Community,
+``The Lean Mathematical Library,''
+in \emph{CPP 2020}, ACM, pp.~367--381, 2020.
+\end{thebibliography}
+
+\end{document}
