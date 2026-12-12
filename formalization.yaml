@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "AIAssistedLeanGourevitch"
+  description: >-
+    An unconditional Lean 4 formalization of Gourevitch's 2002
+    Ramanujan-type identity for 32/pi^3, including a central-binomial
+    benchmark statement, a pole-free WZ proof, strip-growth estimates,
+    a periodic Carlson theorem, and Euler's Gamma reflection formula.
+  authors:
+    - name: "Krishna Pusuluri"
+      email: "pusuluri.krishna@gmail.com"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Krishna Pusuluri"
+      email: "pusuluri.krishna@gmail.com"
+
+classification:
+  arxiv: ["cs.LO", "math.NT"]
+  msc2020: ["03B35", "11Y60", "33C20"]
+
+sources:
+  - title: "About a New Kind of Ramanujan-Type Series"
+    authors:
+      - "Jesus Guillera"
+    id: "doi:10.1080/10586458.2003.10504518"
+    type: "article"
+    location: "https://doi.org/10.1080/10586458.2003.10504518"
+    relationship: "independently-proves"
+    note: "The formalization proves the known Gourevitch series identity in Lean 4 and contains no unproved external hypothesis for that result."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Wilf-Zeilberger Seeds and Non-Trivial Hypergeometric Identities"
+    authors:
+      - "Kam Cheong Au"
+    id: "arXiv:2312.14051"
+    type: "article"
+    location: "https://arxiv.org/abs/2312.14051"
+    relationship: "background"
+    note: "Provides published analytical context for the result."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Formalizes the exact Gourevitch central-binomial 1/pi^3 series theorem
+    with no hypotheses. It does not claim to formalize any broader
+    Ramanujan or discovery project.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["AI coding and proof assistant"]
+      framework: "human-guided agentic formalization"
+      tool_setup: "Lean 4, Mathlib4, VS Code, and automated proof/tool-loop feedback"
+      cost:
+        wall_time: "approximately one day"
+        spend_usd: "subscription-based"
+        hardware: "local workstation"
+      prompting_notes: "Human specified the benchmark and audited theorem, axiom, and build boundaries; AI drafted proof structure and tactics."
+  spend_usd: "subscription-based"
+  notes: "The proof is checked by Lean's kernel. Python and SymPy were used only as untrusted numerical and polynomial cross-checks."
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "The proof source is available publicly for independent review. Lean and axiom audit checks have been run locally."
+
+alignment:
+  namespace: "Gourevitch"
+  statements:
+    - source: "Gourevitch central-binomial 1/pi^3 identity"
+      lean: "Gourevitch.gourevitch_series_identity"
+      module: "Challenge"
+      status: "proved"
+      note: "The Solution declaration has the same name and type as the Challenge declaration."
+
+acknowledgements: "Lean, Mathlib4, Boris Gourevitch, Jesus Guillera, Kam Cheong Au, and the repository maintainers."

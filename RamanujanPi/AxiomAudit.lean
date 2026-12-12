@@ -1,9 +1,14 @@
-/-
-Kernel axiom audit for the Gourevitch Lean proof.
+module
+
+/-!
+# Kernel axiom audit
+
+The declarations below print the kernel dependencies for the standalone
+Gourevitch proof.
 -/
 
-import RamanujanPi.PeriodicCarlson
-import RamanujanPi.GourevitchUnconditional
+public import RamanujanPi.PeriodicCarlson
+public import RamanujanPi.GourevitchUnconditional
 
 #print axioms RamanujanPi.GourevitchUnconditional.gourevitchTerm
 #print axioms RamanujanPi.GourevitchUnconditional.gourevitchTerm_eq_centralBinom

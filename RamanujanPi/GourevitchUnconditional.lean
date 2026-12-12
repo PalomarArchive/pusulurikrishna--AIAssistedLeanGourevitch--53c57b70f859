@@ -1,10 +1,14 @@
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import RamanujanPi.PeriodicCarlson
+module
+
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import RamanujanPi.PeriodicCarlson
+
+public section
 
 /-!
 # Unconditional Proof of Gourevitch's 2002 `1 / π³` Identity (`0` Hypotheses)
@@ -59,7 +63,7 @@ open Complex Filter Metric Set Topology
 /-! ## Minimal Gourevitch Series Definitions -/
 
 /-- Rising Pochhammer symbol. -/
-def pochhammer (q : ℝ) : ℕ → ℝ
+@[expose] public def pochhammer (q : ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => pochhammer q n * (q + (n : ℝ))
 
@@ -88,7 +92,7 @@ theorem pochhammer_half (n : ℕ) :
     ring
 
 /-- The Pochhammer form of the Gourevitch series. -/
-def gourevitchTerm (n : ℕ) : ℝ :=
+@[expose] public def gourevitchTerm (n : ℕ) : ℝ :=
   (pochhammer (1 / 2) n / (Nat.factorial n : ℝ)) ^ 7 *
     (168 * (n : ℝ) ^ 3 + 76 * (n : ℝ) ^ 2 + 14 * (n : ℝ) + 1) / (64 : ℝ) ^ n
 
@@ -148,7 +152,7 @@ theorem succ_cube_le_pow16 (n : ℕ) :
 /-! ## Section 1: Complex Pochhammer & Algebraic Shift Identities -/
 
 /-- Complex Pochhammer symbol `(a)_n = a (a + 1) ⋯ (a + n - 1)`. -/
-def cPoch (a : ℂ) : ℕ → ℂ
+@[expose] public def cPoch (a : ℂ) : ℕ → ℂ
   | 0 => 1
   | n + 1 => cPoch a n * (a + n)
 
@@ -240,7 +244,7 @@ theorem differentiable_cPoch (n : ℕ) : Differentiable ℂ (fun a : ℂ => cPoc
 /-! ## Section 2: Guillera's Analytic Series & Pole-Free Flawless WZ Pair -/
 
 /-- Guillera's Gamma-power prefactor (`pref(0) = 1`). -/
-def gourPref (k : ℂ) : ℂ :=
+@[expose] public def gourPref (k : ℂ) : ℂ :=
   (Complex.Gamma (1 / 2 + k) / Complex.Gamma (1 / 2)) *
     (Complex.Gamma (1 / 6 + k) / Complex.Gamma (1 / 6)) ^ 2 *
     (Complex.Gamma (5 / 6 + k) / Complex.Gamma (5 / 6)) ^ 2 /
@@ -248,12 +252,12 @@ def gourPref (k : ℂ) : ℂ :=
     ((729 / 1024 : ℂ) ^ k)
 
 /-- Guillera's bivariate polynomial factor `P(n, k)` (`P(n, 0) = 168n³ + 76n² + 14n + 1`). -/
-def gourP (n : ℕ) (k : ℂ) : ℂ :=
+@[expose] public def gourP (n : ℕ) (k : ℂ) : ℂ :=
   (6 * (n : ℂ) + 6 * k + 1) *
     (28 * (n : ℂ) ^ 2 + 8 * (n : ℂ) + 1 + 12 * k ^ 2 + 56 * (n : ℂ) * k + 8 * k)
 
 /-- Degree-5 integer polynomial certificate `A(n, k)` for the flawless WZ mate. -/
-def gourA (n : ℕ) (k : ℂ) : ℂ :=
+@[expose] public def gourA (n : ℕ) (k : ℂ) : ℂ :=
   -9440 * k ^ 5 - 19424 * k ^ 4 * (n : ℂ) - 16112 * k ^ 4 - 10176 * k ^ 3 * (n : ℂ) ^ 2 -
     28736 * k ^ 3 * (n : ℂ) - 10128 * k ^ 3 + 2368 * k ^ 2 * (n : ℂ) ^ 3 -
     13600 * k ^ 2 * (n : ℂ) ^ 2 - 14896 * k ^ 2 * (n : ℂ) - 2824 * k ^ 2 +
@@ -262,23 +266,23 @@ def gourA (n : ℕ) (k : ℂ) : ℂ :=
     336 * (n : ℂ) ^ 3 - 744 * (n : ℂ) ^ 2 - 182 * (n : ℂ) - 15
 
 /-- Hypergeometric Pochhammer ratio `T(n, k)`. -/
-def gourT (n : ℕ) (k : ℂ) : ℂ :=
+@[expose] public def gourT (n : ℕ) (k : ℂ) : ℂ :=
   cPoch (1 / 2 + 3 * k) n ^ 2 * cPoch (1 / 2 - k) n ^ 2 * cPoch (1 / 2 + k) n ^ 3 /
     (((n.factorial : ℂ) ^ 2) * cPoch (1 + 2 * k) n ^ 2 * cPoch (1 + k) n ^ 3)
 
 /-- General summand `G̃(n, k)` of Guillera's function `g(k)`. -/
-def gourG (n : ℕ) (k : ℂ) : ℂ :=
+@[expose] public def gourG (n : ℕ) (k : ℂ) : ℂ :=
   gourT n k * gourPref k * (1 / 64 : ℂ) ^ n * gourP n k
 
 /-- Pole-free Pochhammer core for `F̃(m + 1, k)`. -/
-def gourFBase (m : ℕ) (k : ℂ) : ℂ :=
+@[expose] public def gourFBase (m : ℕ) (k : ℂ) : ℂ :=
   cPoch (1 / 2 + 3 * k) (m + 1) ^ 2 * cPoch (1 / 2 - k) m ^ 2 * cPoch (1 / 2 + k) (m + 1) ^ 3 /
     (((m.factorial : ℂ) ^ 2) * cPoch (1 + 2 * k) (m + 1) ^ 2 * cPoch (1 + k) (m + 1) ^ 3)
 
 /-- Pole-free formulation of the flawless WZ mate `F̃(n, k)` on `{k : ℂ | -1/6 < k.re}`.
 The factors `(2k - 2n + 1)²` and `n²` cancel identically against `cPoch (1/2 - k) n ^ 2`
 and `(n!)²`, leaving zero singularities anywhere in `Re(k) > -1/6`. -/
-def gourF : ℕ → ℂ → ℂ
+@[expose] public def gourF : ℕ → ℂ → ℂ
   | 0, _ => 0
   | m + 1, k =>
     (1 / 4 : ℂ) * gourFBase m k * (gourA (m + 1) k / (2 * k + (m : ℂ) + 2) ^ 2) *
@@ -291,7 +295,7 @@ theorem gourF_succ (m : ℕ) (k : ℂ) : gourF (m + 1) k =
       gourPref k * (1 / 64 : ℂ) ^ (m + 1) := rfl
 
 /-- Analytic function `g(k) = ∑' n, G̃(n, k)`. -/
-def gourSum (k : ℂ) : ℂ :=
+@[expose] public def gourSum (k : ℂ) : ℂ :=
   ∑' n : ℕ, gourG n k
 
 /-! ## Section 3: Exact Flawless WZ Identity (`gour_wz_eq`) -/

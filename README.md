@@ -69,3 +69,24 @@ Expected final output: `=== ALL LEAN GATES PASSED ===`.
 ## License
 
 Licensed under the [Apache License, Version 2.0](./LICENSE).
+
+---
+
+## Palomar Submission
+
+This repository includes the small statement/solution pair and metadata needed
+for the Palomar registry:
+
+- [`Challenge.lean`](./Challenge.lean): audit surface; deliberately contains the
+  single Challenge `sorry`.
+- [`Solution.lean`](./Solution.lean): proved solution declaration.
+- [`comparator.json`](./comparator.json): names the theorem Comparator compares.
+- [`formalization.yaml`](./formalization.yaml): repository, source, automation,
+  fidelity, and review metadata.
+- [`scripts/verify-comparator.sh`](./scripts/verify-comparator.sh): runs
+  Comparator with the Lean toolchain's NanoDa and con-ron kernels.
+- [`scripts/check-lean-sources.py`](./scripts/check-lean-sources.py): checks
+  Lean module headers and source limits.
+
+After pushing a fixed commit, submit that full commit SHA through
+https://submit.palomar-registry.org/ .

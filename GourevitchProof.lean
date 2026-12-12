@@ -1,2 +1,4 @@
-import RamanujanPi.PeriodicCarlson
-import RamanujanPi.GourevitchUnconditional
+module
+
+public import RamanujanPi.PeriodicCarlson
+public import RamanujanPi.GourevitchUnconditional

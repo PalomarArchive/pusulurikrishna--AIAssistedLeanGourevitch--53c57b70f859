@@ -13,3 +13,11 @@ roots = ["GourevitchProof"]
 [[lean_lib]]
 name = "RamanujanPi"
 roots = ["RamanujanPi"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
