@@ -62,7 +62,7 @@ Expected final output: `=== ALL LEAN GATES PASSED ===`.
 ## AI-Assisted Provenance & Mathematical Credit
 
 - **Mathematical Lineage:** Discovered numerically by Boris Gourevitch (2002) and popularized by Jesús Guillera (2003); proved analytically for the first time by Kam Cheong Au (*J. Symbolic Comput.* 130, 2025, `arXiv:2312.14051`) and simplified via a flawless WZ pair and Carlson's theorem by Jesús Guillera (`arXiv:2503.00570`, 2025).
-- **AI-Assisted Provenance:** AI tools assisted with proof decomposition and source drafting. Python/SymPy was used only as an untrusted cross-check; the final proof is certified by Lean 4.
+- **AI-Assisted Provenance & Black-Box Verification:** Constructed using **Google Antigravity Orchestrator with Gemini 4 Neon High** (with Python/SymPy used strictly as an untrusted cross-check of polynomial identities before Lean kernel verification) and independently verified and minimally packaged using **GitHub Copilot**. The human author is not a specialist in the advanced complex-analytic, WZ, and Carlson-theorem techniques inside the proof and followed a kernel-checked black-box approach—auditing the compact zero-hypothesis target theorem, `AxiomAudit.lean`, and `./scripts/verify_lean.sh`—while the internal Lean proof scripts and advanced mathematical exposition in the accompanying paper were drafted by AI directly from the verified Lean 4 artifact.
 - **Paper:** [`paper/Archive_CoP_PR.pdf`](./paper/Archive_CoP_PR.pdf)
 - **GitHub repository:** https://github.com/pusulurikrishna/AIAssistedLeanGourevitch
 
