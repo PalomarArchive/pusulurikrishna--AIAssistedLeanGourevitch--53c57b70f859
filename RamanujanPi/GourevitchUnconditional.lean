@@ -2247,7 +2247,6 @@ theorem gourevitch_series_identity :
       (fun n : ℕ => ((Nat.centralBinom n : ℝ) ^ 7 *
         (168 * (n : ℝ) ^ 3 + 76 * (n : ℝ) ^ 2 + 14 * (n : ℝ) + 1)) / (2 : ℝ) ^ (20 * n)) := by
     ext n
-    push_cast
     ring
   rw [hfun]
   exact gourevitch_2002_pi3_centralBinom_unconditional

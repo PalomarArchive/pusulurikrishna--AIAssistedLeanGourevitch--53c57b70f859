@@ -9,12 +9,10 @@ project:
     benchmark statement, a pole-free WZ proof, strip-growth estimates,
     a periodic Carlson theorem, and Euler's Gamma reflection formula.
   authors:
-    - name: "Krishna Pusuluri"
-      email: "pusuluri.krishna@gmail.com"
+    - "Krishna Pusuluri <pusuluri.krishna@gmail.com>"
   license: "Apache-2.0"
   responsible_maintainers:
-    - name: "Krishna Pusuluri"
-      email: "pusuluri.krishna@gmail.com"
+    - "Krishna Pusuluri <pusuluri.krishna@gmail.com>"
 
 classification:
   arxiv: ["cs.LO", "math.NT"]
@@ -27,18 +25,28 @@ sources:
     id: "doi:10.1080/10586458.2003.10504518"
     type: "article"
     location: "https://doi.org/10.1080/10586458.2003.10504518"
-    relationship: "independently-proves"
-    note: "The formalization proves the known Gourevitch series identity in Lean 4 and contains no unproved external hypothesis for that result."
+    relationship: "background"
+    note: "Source of the statement: Guillera popularized Gourevitch's experimentally discovered 1/pi^3 series here; the paper does not prove it."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "The WZ method and flawless WZ pairs"
+    authors:
+      - "Jesus Guillera"
+    id: "arXiv:2503.00570"
+    type: "article"
+    location: "https://arxiv.org/abs/2503.00570"
+    relationship: "adapts"
+    note: "The Lean proof follows Guillera's flawless WZ pair and Carlson-theorem strategy, but replaces the complex Stirling asymptotics (absent from Mathlib) with a Beta-integral prefactor bound, an elementary split-product strip estimate, a periodic Carlson theorem on a vertical strip, and Euler's Gamma reflection formula."
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "Wilf-Zeilberger Seeds and Non-Trivial Hypergeometric Identities"
     authors:
       - "Kam Cheong Au"
-    id: "arXiv:2312.14051"
+    id: "doi:10.1016/j.jsc.2025.102421"
     type: "article"
-    location: "https://arxiv.org/abs/2312.14051"
-    relationship: "background"
-    note: "Provides published analytical context for the result."
+    location: "https://arxiv.org/abs/2312.14051 (J. Symbolic Comput. 130 (2025) 102421)"
+    relationship: "independently-proves"
+    note: "First published proof of the identity; the formalization proves the same theorem by a different (Guillera-style WZ/Carlson) route."
     license: "unknown"
     author_endorsement: "not-contacted"
 
@@ -49,20 +57,31 @@ status:
     Ramanujan or discovery project.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Gourevitch.gourevitch_series_identity"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
 
 automation:
   methods:
     - method: "agent"
-      models: ["AI coding and proof assistant"]
-      framework: "human-guided agentic formalization"
-      tool_setup: "Lean 4, Mathlib4, VS Code, and automated proof/tool-loop feedback"
+      models: ["Gemini 4 Neon High"]
+      framework: "Google Antigravity Orchestrator"
+      tool_setup: "Lean 4, Mathlib4, Lean build/tool-loop feedback; Python/SymPy only as an untrusted cross-check of polynomial identities"
       cost:
-        wall_time: "approximately one day"
-        spend_usd: "subscription-based"
-        hardware: "local workstation"
+        wall_time: "less than one day"
+        spend_usd: "~$50 Antigravity API credits"
+        hardware: "API-hosted model; Lean builds on a local Dell Precision 7820 Tower (Intel Xeon Bronze 3104, 6 cores @ 1.70 GHz, 32 GB RAM, NVIDIA Quadro P1000 unused, Ubuntu 26.04.1 LTS)"
       prompting_notes: "Human specified the benchmark and audited theorem, axiom, and build boundaries; AI drafted proof structure and tactics."
-  spend_usd: "subscription-based"
+    - method: "copilot"
+      framework: "GitHub Copilot (free tier)"
+      cost:
+        spend_usd: 0
+      prompting_notes: "Used for independent re-verification and minimal packaging of the repository (scripts, metadata, Palomar Challenge/Solution layout)."
+  spend_usd: "~$50 Antigravity API credits; GitHub Copilot used on the free tier ($0)"
   notes: "The proof is checked by Lean's kernel. Python and SymPy were used only as untrusted numerical and polynomial cross-checks."
 
 fidelity:
@@ -71,7 +90,13 @@ fidelity:
 review:
   status: "self-assessed"
   reviewers: []
-  notes: "The proof source is available publicly for independent review. Lean and axiom audit checks have been run locally."
+  notes: >-
+    The human author is not a specialist in the underlying complex-analytic,
+    WZ, and Carlson-theorem techniques and followed a black-box workflow:
+    auditing the zero-hypothesis target statement, the axiom report, and the
+    build gates rather than the internal proof scripts. Locally,
+    scripts/verify_lean.sh passes and scripts/verify-comparator.sh accepts the
+    Solution against the Challenge with the Lean, nanoda, and con-ron kernels.
 
 alignment:
   namespace: "Gourevitch"

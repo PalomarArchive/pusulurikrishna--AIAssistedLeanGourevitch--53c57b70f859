@@ -45,17 +45,31 @@ lake exe cache get
 
 Expected final output: `=== ALL LEAN GATES PASSED ===`.
 
+### Palomar Comparator check
+
+Requires `bwrap` (bubblewrap) and a toolchain bundling `leanexport`, `nanoda_bin`, and `con-ron`:
+
+```bash
+python3 scripts/check-lean-sources.py
+./scripts/verify-comparator.sh
+```
+
+This compares `Solution.lean` against the `Challenge.lean` statement with the Lean, nanoda, and con-ron kernels, permitting only `[propext, Quot.sound, Classical.choice]`. Expected final output: `Your solution is okay!`.
+
 ---
 
 ## Repository Map
 
 | Path | Lines | Declarations | Role |
 |---|---:|---:|---|
-| `RamanujanPi/PeriodicCarlson.lean` | 413 | 19 | Reusable 1-periodic Carlson strip theorem (`periodic_carlson_strip`) |
-| `RamanujanPi/GourevitchUnconditional.lean` | 2,252 | 66 | Pole-free flawless WZ proof, Stirling-free Beta & split-product strip bounds, Gamma reflection evaluation, `gourevitch_series_identity` |
-| `RamanujanPi/AxiomAudit.lean` | 17 | 10 `#print axioms` | Kernel dependency audit for exported definitions & theorems |
-| `GourevitchProof.lean` | 2 | — | Root Lake build target |
-| `scripts/verify_lean.sh` | 40 | — | Single-command build and axiom gate |
+| `RamanujanPi/PeriodicCarlson.lean` | 417 | 19 | Reusable 1-periodic Carlson strip theorem (`periodic_carlson_strip`) |
+| `RamanujanPi/GourevitchUnconditional.lean` | 2,255 | 66 | Pole-free flawless WZ proof, Stirling-free Beta & split-product strip bounds, Gamma reflection evaluation, `gourevitch_series_identity` |
+| `RamanujanPi/AxiomAudit.lean` | 22 | 10 `#print axioms` | Kernel dependency audit for exported definitions & theorems |
+| `GourevitchProof.lean` | 4 | — | Root Lake build target |
+| `Challenge.lean` | 24 | 1 | Palomar Comparator statement (deliberate `sorry`) |
+| `Solution.lean` | 21 | 1 | Palomar Comparator solution |
+| `scripts/verify_lean.sh` | 35 | — | Single-command build and axiom gate |
+| `scripts/verify-comparator.sh` | 40 | — | Palomar Comparator run (Lean, nanoda, con-ron kernels) |
 
 ---
 
